@@ -3,44 +3,29 @@ import requests
 
 url = "http://localhost:11434/api/chat"
 
+payload = {
+    "model": "llama3.2",
+    "messages": [
+        {
+            "role": "user",
+            "content": """
+            Analyse the topic RAG and return:
+            1. topic
+            2. difficulty
+            3. one-line explanation
 
-messages = [
-    {
-        "role": "system",
-        "content": "You are a friendly AI assistant."
-    }
-]
+            Return the answer as JSON only.
+            """
+        }
+    ],
+    "format": "json",
+    "stream": False
+}
 
-while True:
+response = requests.post(url, json=payload)
 
-    user_input = input("\nYou: ")
+result = response.json()
 
-    if user_input.lower() == "exit":
-        break
+answer = result["message"]["content"]
 
-    
-    messages = [
-    {
-        "role": "system",
-        "content": "You are a pirate. Always speak like a pirate."
-    },
-    {
-        "role": "user",
-        "content": "Explain what an API is."
-    }
-]
-    payload = {
-        "model": "llama3.2",
-        "messages": messages,
-        "stream": False
-    }
-
-    response = requests.post(url, json=payload)
-
-    result = response.json()
-
-    answer = result["message"]["content"]
-
-    print("\nAI:", answer)
-
-   
+print(answer)
