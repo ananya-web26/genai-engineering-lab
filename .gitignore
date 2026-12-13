@@ -1,6 +1,17 @@
+# Python
 venv/
 venv312/
 __pycache__/
+*.pyc
+
+# Vector database
 chroma_db/
+
+# Environment variables
 .env
-.vscode/.DS_Store
+
+# macOS
+.DS_Store
+
+# VS Code
+.vscode/
