@@ -1,6 +1,5 @@
 
 requests
 python-dotenv
-sentence-transformers
-chromadb
 pypdf
+chromadb==1.5.9

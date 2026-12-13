@@ -1,13 +1,6 @@
-# Python virtual environment
 venv/
-**/venv/
-
-# Python cache
+venv312/
 __pycache__/
-*.pyc
-
-# Environment variables
+chroma_db/
 .env
-
-# macOS
-.DS_Store
+.vscode/
