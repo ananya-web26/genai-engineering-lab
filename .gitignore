@@ -7,11 +7,15 @@ __pycache__/
 # Vector database
 chroma_db/
 
-# Environment variables
+# Node
+node_modules/
+dist/
+
+# Environment
 .env
 
 # macOS
 .DS_Store
 
-# VS Code
+# Editor
 .vscode/

@@ -1,16 +1,17 @@
 
 import requests
 import chromadb
-import json
 
 
-# Connect to ChromaDB
+# Connect to the existing persistent ChromaDB database
 client = chromadb.PersistentClient(path="../chroma_db")
 
-collection = client.get_collection(name="localmind_documents")
+collection = client.get_collection(
+    name="localmind_documents"
+)
 
 
-# Generate embeddings for the question
+# Convert the user's question into an embedding
 def generate_query_embedding(question):
 
     url = "http://localhost:11434/api/embed"
@@ -28,7 +29,7 @@ def generate_query_embedding(question):
     return result["embeddings"][0]
 
 
-# Retrieve relevant documents
+# Retrieve relevant document chunks and their sources
 def retrieve_documents(question):
 
     print("\nGenerating question embedding...")
@@ -41,19 +42,32 @@ def retrieve_documents(question):
 
     results = collection.query(
         query_embeddings=[embedding],
-        n_results=3
+        n_results=3,
+        include=["documents", "metadatas"]
     )
 
     documents = results["documents"][0]
+    metadatas = results["metadatas"][0]
 
     print(f"Retrieved {len(documents)} chunks!")
 
+    # Combine retrieved chunks into context
     context = "\n\n".join(documents)
 
-    return context
+    # Extract source information
+    sources = []
+
+    for metadata in metadatas:
+
+        sources.append({
+            "source": metadata["source"],
+            "chunk_index": metadata["chunk_index"]
+        })
+
+    return context, sources
 
 
-# Generate answer using Ollama
+# Generate an answer using Llama 3.2
 def generate_answer(question, context):
 
     url = "http://localhost:11434/api/chat"
@@ -64,21 +78,22 @@ def generate_answer(question, context):
         "messages": [
             {
                 "role": "system",
-                "content": """
-                You are LocalMind, a document-based AI assistant.
-                Answer using only the provided context.
-                If the answer is unavailable, say so clearly.
-                """
+                "content": (
+                    "You are LocalMind, a helpful document assistant. "
+                    "Answer using only the provided context. "
+                    "If the answer is not available in the context, "
+                    "clearly say that you could not find the information."
+                )
             },
             {
                 "role": "user",
                 "content": f"""
-                Context:
-                {context}
+Context:
+{context}
 
-                Question:
-                {question}
-                """
+Question:
+{question}
+"""
             }
         ],
 
@@ -94,13 +109,16 @@ def generate_answer(question, context):
     response.raise_for_status()
 
     try:
+
         for line in response.iter_lines():
 
             if line:
 
-                chunk = json.loads(line)
+                chunk = requests.models.complexjson.loads(line)
 
-                content = chunk.get("message", {}).get("content", "")
+                content = chunk.get(
+                    "message", {}
+                ).get("content", "")
 
                 if content:
                     yield content
