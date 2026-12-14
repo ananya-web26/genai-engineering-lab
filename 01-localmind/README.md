@@ -18,13 +18,13 @@ Ask questions about your documents and get answers grounded in their content, al
 ## Preview
 
 ### Home
-![LocalMind Home](./docs/screenshots/home.png)
+![LocalMind Home](./documents/screenshots/home.png)
 
 ### Document summary
-![Document Summary](./docs/screenshots/summary.png)
+![Document Summary](./documents/screenshots/summary.png)
 
 ### Explain key terms
-![Key Term Explanations](./docs/screenshots/key-terms.png)
+![Key Term Explanations](./documents/screenshots/key-terms.png)
 
 ## How it works
 

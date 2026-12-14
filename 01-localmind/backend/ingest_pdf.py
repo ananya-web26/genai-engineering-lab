@@ -7,6 +7,7 @@ from pdf_reader import extract_text_from_pdf
 # Find the PDF
 BASE_DIR = Path(__file__).resolve().parent
 PDF_PATH = BASE_DIR.parent / "documents" / "sample.pdf"
+CHROMA_PATH = BASE_DIR.parent / "chroma_db"
 
 
 # Extract text
@@ -52,12 +53,19 @@ embeddings = generate_embeddings(chunks)
 
 # Connect to persistent ChromaDB
 client = chromadb.PersistentClient(
-    path="../chroma_db"
+    path=str(CHROMA_PATH)
 )
 
 # Get or create our collection
 collection = client.get_or_create_collection(
     name="localmind_documents"
+)
+
+existing_ids = set(
+    collection.get(
+        where={"source": PDF_PATH.name},
+        include=["metadatas"]
+    )["ids"]
 )
 
 # Generate a unique ID for each chunk
@@ -80,7 +88,12 @@ collection.upsert(
     ]
 )
 
+stale_ids = existing_ids.difference(ids)
+if stale_ids:
+    collection.delete(ids=list(stale_ids))
+
 print("Documents stored successfully!")
+print("Stale chunks removed:", len(stale_ids))
 print("Total documents in ChromaDB:", collection.count())
 
 print("Total embeddings:", len(embeddings))

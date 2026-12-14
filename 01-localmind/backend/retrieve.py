@@ -1,10 +1,12 @@
 
 import requests
 import chromadb
+from pathlib import Path
 
 
 # Connect to the existing persistent ChromaDB database
-client = chromadb.PersistentClient(path="../chroma_db")
+CHROMA_PATH = Path(__file__).resolve().parent.parent / "chroma_db"
+client = chromadb.PersistentClient(path=str(CHROMA_PATH))
 
 collection = client.get_collection(
     name="localmind_documents"
