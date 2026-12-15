@@ -1,7 +1,5 @@
 # Generative AI Engineering
 
-My learning path and projects for becoming a GenAI engineer: from how LLMs work, to building RAG and agent applications, to evaluating and deploying them.
-
 Understand → Build → Evaluate → Deploy
 
 ## Roadmap
@@ -32,8 +30,6 @@ flowchart TD
     class F,L,A,R done;
     class G,M,T,E,P todo;
 ```
-
-Green = covered or built so far. Gray = still to learn. Dotted lines show how the branches feed into each other.
 
 ## Progress
 
@@ -80,8 +76,3 @@ genai-engineering/
 ```
 
 Each folder holds notes and small experiments for that stage. Larger projects like LocalMind live in their own repos and are linked above.
-
-## Notes
-
-- ML and deep learning are supporting knowledge. The goal is to build reliable GenAI applications, not to do ML research.
-- I build a project at each stage instead of finishing all the theory first.
