@@ -14,12 +14,13 @@
 | 9 | Production / LLMOps | To learn | Deploy and monitor an AI application |
 
 ## Current focus
-Version	Features
-V1  Basic PDF question-answering
-V2	PDF uploads, multiple documents, document management
-V3	Better retrieval, metadata filtering, hybrid search, reranking
-V4	Retrieval evaluation and answer quality testing
-V5	Chat history, streaming, conversation memory, structured responses
-V6	AI tools and agent capabilities
-V7	Authentication, security, Docker, deployment, monitoring
 
+| Version | Features | Status |
+|---|---|---|
+| V1 | Basic PDF question-answering | Completed |
+| V2 | PDF uploads, multiple documents, document management | Planned |
+| V3 | Better retrieval, metadata filtering, hybrid search, reranking | Planned |
+| V4 | Retrieval evaluation and answer quality testing | Planned |
+| V5 | Chat history, streaming, conversation memory, structured responses | Planned |
+| V6 | AI tools and agent capabilities | Planned |
+| V7 | Authentication, security, Docker, deployment, monitoring | Planned |
