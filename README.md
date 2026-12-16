@@ -1,6 +1,5 @@
 
 ## Progress
-
 | # | Stage | Status | Practice project |
 | - | ----- | ------ | ---------------- |
 | 1 | Foundations | Basics covered | Supporting knowledge |
@@ -14,7 +13,6 @@
 | 9 | Production / LLMOps | To learn | Deploy and monitor an AI application |
 
 ## Current focus
-
 | Version | Features | Status |
 |---|---|---|
 | V1 | Basic PDF question-answering | Completed |
