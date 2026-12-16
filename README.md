@@ -1,35 +1,3 @@
-# Generative AI Engineering
-
-Understand → Build → Evaluate → Deploy
-
-## Roadmap
-
-```mermaid
-flowchart TD
-    F["<b>1. Foundations</b><br/>Python · Git · APIs and JSON<br/>Math basics · ML and DL basics<br/>Neural networks · Transformers"]
-    L["<b>2. LLM fundamentals</b><br/>Tokens · Context window · Attention<br/>Pretraining · Decoding · Hallucination<br/>Prompting · System prompts · Ollama"]
-    A["<b>3. LLM app development</b><br/>Model APIs · Tool calling<br/>Structured output · Streaming<br/>Error handling · FastAPI"]
-    R["<b>4. RAG</b><br/>Chunking · Embeddings · Vector DB<br/>Semantic search · Citations<br/>Hybrid search · Reranking · Query rewriting"]
-    G["<b>5. AI agents</b><br/>Agent loop · Planning · Memory<br/>Multi-agent · Human-in-the-loop<br/>LangGraph"]
-    M["<b>6. Multimodal AI</b><br/>Vision-language models · OCR<br/>Speech-to-text · Text-to-speech<br/>Video understanding"]
-    T["<b>7. Fine-tuning</b><br/>Data preparation · SFT<br/>LoRA · QLoRA · PEFT<br/>Quantization"]
-    E["<b>8. Evaluation</b><br/>Faithfulness · Relevance<br/>Retrieval precision and recall<br/>Hallucination tests · LLM-as-a-judge"]
-    P["<b>9. Production / LLMOps</b><br/>Docker · Cloud · Model serving<br/>Caching · Tracing · Monitoring<br/>Cost and latency · Guardrails"]
-
-    F ==> L ==> A ==> R ==> G ==> M ==> T ==> E ==> P
-
-    R -. "retrieval becomes a tool" .-> G
-    M -. "images and audio feed RAG" .-> R
-    T -. "adapts model behaviour" .-> L
-    E -. "tests" .-> R
-    E -. "tests" .-> G
-
-    classDef done fill:#d1fae5,stroke:#047857,color:#064e3b;
-    classDef todo fill:#f3f4f6,stroke:#6b7280,color:#1f2937;
-
-    class F,L,A,R done;
-    class G,M,T,E,P todo;
-```
 
 ## Progress
 
@@ -45,34 +13,13 @@ flowchart TD
 | 8 | Evaluation | To learn | RAG and agent evaluation suite |
 | 9 | Production / LLMOps | To learn | Deploy and monitor an AI application |
 
-## Projects
-
-| Project | What it is | Stack | Status |
-| ------- | ---------- | ----- | ------ |
-| [LocalMind](#) | Chat with your own documents using a local LLM, with sources | Replace with your stack | In progress |
-
-Replace the `#` links with the real repo links.
-
 ## Current focus
+Version	Features
+V1  Basic PDF question-answering
+V2	PDF uploads, multiple documents, document management
+V3	Better retrieval, metadata filtering, hybrid search, reranking
+V4	Retrieval evaluation and answer quality testing
+V5	Chat history, streaming, conversation memory, structured responses
+V6	AI tools and agent capabilities
+V7	Authentication, security, Docker, deployment, monitoring
 
-1. Finish LocalMind's PDF upload and multiple-document support.
-2. Move into advanced RAG: hybrid search, reranking and query rewriting.
-3. Then AI agents.
-
-## Suggested repo structure
-
-```
-genai-engineering/
-├── README.md
-├── 01-foundations/
-├── 02-llm-fundamentals/
-├── 03-llm-apps/
-├── 04-rag/
-├── 05-agents/
-├── 06-multimodal/
-├── 07-fine-tuning/
-├── 08-evaluation/
-└── 09-production/
-```
-
-Each folder holds notes and small experiments for that stage. Larger projects like LocalMind live in their own repos and are linked above.
