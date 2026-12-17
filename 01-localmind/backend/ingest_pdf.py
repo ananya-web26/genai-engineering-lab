@@ -1,37 +1,28 @@
+
 import chromadb
 import requests
 from pathlib import Path
+import uuid
+
 from pdf_reader import extract_text_from_pdf
 
 
-# Find the PDF
 BASE_DIR = Path(__file__).resolve().parent
-PDF_PATH = BASE_DIR.parent / "documents" / "sample.pdf"
 CHROMA_PATH = BASE_DIR.parent / "chroma_db"
 
 
-# Extract text
-text = extract_text_from_pdf(str(PDF_PATH))
-
-print("PDF loaded successfully!")
-print("Total characters:", len(text))
-
-
-# Split text into chunks
 def create_chunks(text, chunk_size=500, overlap=50):
     chunks = []
-
     start = 0
 
     while start < len(text):
         end = start + chunk_size
-
         chunk = text[start:end]
         chunks.append(chunk)
-
         start += chunk_size - overlap
 
     return chunks
+
 
 def generate_embeddings(chunks):
     url = "http://localhost:11434/api/embed"
@@ -41,63 +32,59 @@ def generate_embeddings(chunks):
         "input": chunks
     }
 
-    response = requests.post(url, json=payload)
+    response = requests.post(url, json=payload, timeout=120)
     response.raise_for_status()
 
-    result = response.json()
+    return response.json()["embeddings"]
 
-    return result["embeddings"]
 
-chunks = create_chunks(text)
-embeddings = generate_embeddings(chunks)
+def ingest_pdf(pdf_path, document_id=None):
+    pdf_path = Path(pdf_path)
 
-# Connect to persistent ChromaDB
-client = chromadb.PersistentClient(
-    path=str(CHROMA_PATH)
-)
+    text = extract_text_from_pdf(str(pdf_path))
 
-# Get or create our collection
-collection = client.get_or_create_collection(
-    name="localmind_documents"
-)
+    if not text.strip():
+        raise ValueError("The PDF contains no extractable text.")
 
-existing_ids = set(
-    collection.get(
-        where={"source": PDF_PATH.name},
-        include=["metadatas"]
-    )["ids"]
-)
+    chunks = create_chunks(text)
 
-# Generate a unique ID for each chunk
-ids = [
-    f"sample-pdf-chunk-{i}"
-    for i in range(len(chunks))
-]
+    if not chunks:
+        raise ValueError("No text chunks could be created.")
 
-# Store chunks, embeddings and metadata
-collection.upsert(
-    ids=ids,
-    documents=chunks,
-    embeddings=embeddings,
-    metadatas=[
-        {
-            "source": "sample.pdf",
-            "chunk_index": i
-        }
+    embeddings = generate_embeddings(chunks)
+
+    client = chromadb.PersistentClient(
+        path=str(CHROMA_PATH)
+    )
+
+    collection = client.get_or_create_collection(
+        name="localmind_documents"
+    )
+
+    if document_id is None:
+        document_id = uuid.uuid4().hex
+
+    ids = [
+        f"{document_id}-chunk-{i}"
         for i in range(len(chunks))
     ]
-)
 
-stale_ids = existing_ids.difference(ids)
-if stale_ids:
-    collection.delete(ids=list(stale_ids))
+    collection.upsert(
+        ids=ids,
+        documents=chunks,
+        embeddings=embeddings,
+        metadatas=[
+            {
+                "source": pdf_path.name,
+                "document_id": document_id,
+                "chunk_index": i
+            }
+            for i in range(len(chunks))
+        ]
+    )
 
-print("Documents stored successfully!")
-print("Stale chunks removed:", len(stale_ids))
-print("Total documents in ChromaDB:", collection.count())
-
-print("Total embeddings:", len(embeddings))
-print("Dimensions:", len(embeddings[0]))
-print("Total chunks created:", len(chunks))
-print("\nFirst chunk:")
-print(chunks[0])
+    return {
+        "document_id": document_id,
+        "filename": pdf_path.name,
+        "total_chunks": len(chunks)
+    }
