@@ -13,55 +13,29 @@ from ingest_pdf import ingest_pdf
 app = FastAPI(
     title="LocalMind API",
     description="Backend API for LocalMind AI",
-    version="2.0.0"
+    version="2.1.0"
 )
 
 
-# Upload directory
+# Configure upload directory
 BASE_DIR = Path(__file__).resolve().parent
 UPLOAD_DIR = BASE_DIR / "uploads"
 UPLOAD_DIR.mkdir(exist_ok=True)
 
 
-# Request structure
+# Request structure for asking questions
 class QuestionRequest(BaseModel):
     question: str
+    document_id: str | None = None
 
 
 # Health check endpoint
 @app.get("/health")
 def health_check():
+
     return {
         "status": "success",
         "message": "LocalMind is running!"
-    }
-
-
-# Ask question endpoint
-@app.post("/ask")
-def ask_question(request: QuestionRequest):
-
-    question = request.question.strip()
-
-    if not question:
-        raise HTTPException(
-            status_code=400,
-            detail="Question cannot be empty."
-        )
-
-    print("\nReceived question:", question)
-
-    # Retrieve relevant document chunks
-    context, sources = retrieve_documents(question)
-
-    # Generate answer using Llama
-    answer = "".join(
-        generate_answer(question, context)
-    )
-
-    return {
-        "answer": answer,
-        "sources": sources
     }
 
 
@@ -84,7 +58,7 @@ async def upload_pdf(file: UploadFile = File(...)):
         with file_path.open("wb") as buffer:
             shutil.copyfileobj(file.file, buffer)
 
-        # Process PDF and store embeddings
+        # Extract, chunk, embed and store PDF
         result = ingest_pdf(
             file_path,
             document_id=document_id
@@ -107,3 +81,49 @@ async def upload_pdf(file: UploadFile = File(...)):
 
     finally:
         await file.close()
+
+
+# Ask question endpoint
+@app.post("/ask")
+def ask_question(request: QuestionRequest):
+
+    question = request.question.strip()
+
+    if not question:
+        raise HTTPException(
+            status_code=400,
+            detail="Question cannot be empty."
+        )
+
+    print("\nReceived question:", question)
+
+    try:
+
+        # Retrieve relevant chunks from selected PDF
+        context, sources = retrieve_documents(
+            question,
+            document_id=request.document_id
+        )
+
+        if not context.strip():
+            return {
+                "answer": "I couldn't find relevant information in the selected document.",
+                "sources": []
+            }
+
+        # Generate answer using Llama 3.2
+        answer = "".join(
+            generate_answer(question, context)
+        )
+
+        return {
+            "answer": answer,
+            "sources": sources
+        }
+
+    except Exception as e:
+
+        raise HTTPException(
+            status_code=500,
+            detail=str(e)
+        )

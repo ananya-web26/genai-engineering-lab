@@ -4,8 +4,9 @@ import chromadb
 from pathlib import Path
 
 
-# Connect to the existing persistent ChromaDB database
+# Connect to persistent ChromaDB
 CHROMA_PATH = Path(__file__).resolve().parent.parent / "chroma_db"
+
 client = chromadb.PersistentClient(path=str(CHROMA_PATH))
 
 collection = client.get_collection(
@@ -13,7 +14,7 @@ collection = client.get_collection(
 )
 
 
-# Convert the user's question into an embedding
+# Convert question into an embedding
 def generate_query_embedding(question):
 
     url = "http://localhost:11434/api/embed"
@@ -23,7 +24,7 @@ def generate_query_embedding(question):
         "input": question
     }
 
-    response = requests.post(url, json=payload)
+    response = requests.post(url, json=payload, timeout=120)
     response.raise_for_status()
 
     result = response.json()
@@ -31,8 +32,8 @@ def generate_query_embedding(question):
     return result["embeddings"][0]
 
 
-# Retrieve relevant document chunks and their sources
-def retrieve_documents(question):
+# Retrieve relevant chunks
+def retrieve_documents(question, document_id=None):
 
     print("\nGenerating question embedding...")
 
@@ -42,18 +43,26 @@ def retrieve_documents(question):
 
     print("\nSearching ChromaDB...")
 
-    results = collection.query(
-        query_embeddings=[embedding],
-        n_results=3,
-        include=["documents", "metadatas"]
-    )
+    # Search only the selected document if an ID is provided
+    query_args = {
+        "query_embeddings": [embedding],
+        "n_results": 3,
+        "include": ["documents", "metadatas"]
+    }
+
+    if document_id:
+        query_args["where"] = {
+            "document_id": document_id
+        }
+
+    results = collection.query(**query_args)
 
     documents = results["documents"][0]
     metadatas = results["metadatas"][0]
 
     print(f"Retrieved {len(documents)} chunks!")
 
-    # Combine retrieved chunks into context
+    # Combine retrieved chunks
     context = "\n\n".join(documents)
 
     # Extract source information
@@ -69,7 +78,7 @@ def retrieve_documents(question):
     return context, sources
 
 
-# Generate an answer using Llama 3.2
+# Generate answer using Llama 3.2
 def generate_answer(question, context):
 
     url = "http://localhost:11434/api/chat"
@@ -83,6 +92,7 @@ def generate_answer(question, context):
                 "content": (
                     "You are LocalMind, a helpful document assistant. "
                     "Answer using only the provided context. "
+                    "Do not make up information. "
                     "If the answer is not available in the context, "
                     "clearly say that you could not find the information."
                 )
@@ -105,7 +115,8 @@ Question:
     response = requests.post(
         url,
         json=payload,
-        stream=True
+        stream=True,
+        timeout=120
     )
 
     response.raise_for_status()
